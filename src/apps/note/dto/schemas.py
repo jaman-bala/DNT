@@ -6,9 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class NoteCreateDTO(BaseModel):
     title: str = Field(
-        ..., max_length=255, description="Note title", example="Shopping list"
+        ..., max_length=255, description="Note title", examples=["Shopping list"]
     )
-    content: str = Field("", description="Note content", example="Milk, eggs, bread")
+    content: str = Field("", description="Note content", examples=["Milk, eggs, bread"])
 
 
 class NoteUpdateDTO(BaseModel):

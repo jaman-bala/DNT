@@ -1,14 +1,15 @@
 # Фильтр для пользователей
-from ninja import Field, FilterSchema
+from typing import Annotated
+
+from ninja import Field, FilterLookup, FilterSchema
 
 
 class UserFilterSchema(FilterSchema):
-    search: str | None = Field(
-        None,
-        q=[
+    search: Annotated[
+        str | None,
+        FilterLookup([
             "phone__icontains",
             "first_name__icontains",
             "email__icontains",
-        ],
-        description="Search by phone, first name, or email",
-    )
+        ]),
+    ] = Field(None, description="Search by phone, first name, or email")

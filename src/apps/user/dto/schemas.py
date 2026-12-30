@@ -16,20 +16,22 @@ class UserRequestDTO(BaseModel):
     phone: PhoneStr = Field(
         ...,
         description="Phone number",
-        example="+996500500500",
+        examples=["+996500500500"],
     )
     email: str | None = Field(
-        None, description="Email address", example="admin@example.com"
+        None, description="Email address", examples=["admin@example.com"]
     )
-    password: PasswordStr = Field(..., description="Password", example="P@sSw0rd-312!")
+    password: PasswordStr = Field(
+        ..., description="Password", examples=["P@sSw0rd-312!"]
+    )
     first_name: FirstName | None = Field(
-        None, description="First name", example="Mirbek"
+        None, description="First name", examples=["Mirbek"]
     )
     last_name: LastName | None = Field(
-        None, description="Last name", example="Atabekov"
+        None, description="Last name", examples=["Atabekov"]
     )
     middle_name: MiddleName | None = Field(
-        None, description="Middle name", example="Smith"
+        None, description="Middle name", examples=["Smith"]
     )
     profile_image: str | None = Field(None, description="Profile image URL")
 
@@ -62,8 +64,10 @@ class UserUpdateDTO(BaseModel):
 
 
 class LoginRequestDTO(BaseModel):
-    phone: PhoneStr = Field(..., description="Phone number", example="+996500500500")
-    password: PasswordStr = Field(..., description="Password", example="P@sSw0rd-312!")
+    phone: PhoneStr = Field(..., description="Phone number", examples=["+996500500500"])
+    password: PasswordStr = Field(
+        ..., description="Password", examples=["P@sSw0rd-312!"]
+    )
 
 
 class LoginResponseDTO(BaseModel):
@@ -101,7 +105,7 @@ class ChangePasswordDTO(BaseModel):
 
 class PasswordResetRequestDTO(BaseModel):
     email: str = Field(
-        ..., description="Email address on file", example="admin@example.com"
+        ..., description="Email address on file", examples=["admin@example.com"]
     )
 
 

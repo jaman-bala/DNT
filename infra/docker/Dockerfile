@@ -28,8 +28,8 @@ WORKDIR /app
 # Copy dependency files
 COPY pyproject.toml uv.lock README.md ./
 
-# Install dependencies
-RUN uv pip install --system .
+# Install dependencies (exact versions from uv.lock)
+RUN uv export --frozen --no-dev --no-emit-project -o /tmp/requirements.txt && uv pip install --system -r /tmp/requirements.txt
 
 # Development stage
 FROM base AS development
@@ -39,7 +39,7 @@ FROM base AS development
 # INSTALLED_APPS when DEBUG=True (see config/conf/installed_apps.py) — but
 # `docker compose` runs with DEBUG=True, so this image needs them installed
 # too, unlike the production stage below.
-RUN uv pip install --system --group dev .
+RUN uv export --frozen --all-groups --no-emit-project -o /tmp/requirements-dev.txt && uv pip install --system -r /tmp/requirements-dev.txt
 
 # Copy source code
 COPY . .
@@ -56,7 +56,7 @@ USER appuser
 EXPOSE 8000
 
 # Development command with auto-reload
-CMD ["sh", "-c", "python src/manage.py migrate && python src/manage.py create_bucket && gunicorn config.asgi:application -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 --workers 3"]
+CMD ["sh", "-c", "python src/manage.py migrate && python src/manage.py create_bucket && gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker --bind 0.0.0.0:8000 --workers 3"]
 
 # Production stage
 FROM base AS production
@@ -79,4 +79,4 @@ EXPOSE 8000
 RUN python src/manage.py collectstatic --noinput
 
 # Production command with migrations and gunicorn
-CMD ["sh", "-c", "python src/manage.py migrate && python src/manage.py create_bucket && gunicorn config.asgi:application -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000 --workers 3"]
+CMD ["sh", "-c", "python src/manage.py migrate && python src/manage.py create_bucket && gunicorn config.asgi:application -k uvicorn_worker.UvicornWorker --bind 0.0.0.0:8000 --workers 3"]

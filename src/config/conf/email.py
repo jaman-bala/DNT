@@ -1,13 +1,21 @@
 from config.utils import env
 
-EMAIL_BACKEND = env(
-    "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
-)
-EMAIL_HOST = env("EMAIL_HOST", default="localhost")
-EMAIL_PORT = int(env("EMAIL_PORT", default=587))
-EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
-EMAIL_USE_TLS = env("EMAIL_USE_TLS", default=True, is_bool=True)
+_smtp_backend = "django.core.mail.backends.smtp.EmailBackend"
+_default_mailer = {
+    "BACKEND": env(
+        "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+    ),
+}
+if _default_mailer["BACKEND"] == _smtp_backend:
+    _default_mailer["OPTIONS"] = {
+        "host": env("EMAIL_HOST", default="localhost"),
+        "port": int(env("EMAIL_PORT", default=587)),
+        "username": env("EMAIL_HOST_USER", default=""),
+        "password": env("EMAIL_HOST_PASSWORD", default=""),
+        "use_tls": env("EMAIL_USE_TLS", default=True, is_bool=True),
+    }
+MAILERS = {"default": _default_mailer}
+
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@example.com")
 
 # Base URL of the frontend app that hosts the reset-password / verify-email
